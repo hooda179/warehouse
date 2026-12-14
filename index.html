@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام إدارة المخزن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:#f2f6fd;color:#0b1f4d}
+[hidden]{display:none!important}
+#app{display:flex;gap:12px;padding:10px;min-height:100vh}
+aside{width:210px;background:#0b3a6e;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#fff}
+aside h2{text-align:center;font-size:19px}
+aside button{background:none;border:0;color:#fff;text-align:right;padding:11px;border-radius:8px;font:700 14px inherit;cursor:pointer}
+aside button.on{background:#0f8bff}aside .out{margin-top:auto}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:28px}input,select,.btn{font:inherit;padding:8px 12px;border:1px solid #d5dded;border-radius:8px;background:#fff;color:#0b1f4d}
+#q{width:min(360px,100%)}.btn{cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border-radius:10px;padding:8px 14px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;font-weight:700}
+.stat b{display:block;font-size:30px}.stat i{font-style:normal;font-size:36px;grid-row:1}
+.box{background:#fff;border:1px solid #dde5f3;border-radius:10px;padding:6px;overflow-x:auto}
+.bar{background:#0b3a6e;color:#fff;border-radius:8px;padding:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#e6eaf4}th,td{padding:8px;text-align:center;border-bottom:1px solid #e6eaf4}
+.pill{padding:3px 12px;border-radius:20px;font-weight:700;white-space:nowrap}
+.in{background:#d8f5e3;color:#0a7a32}.low{background:#ffe8d6;color:#b45309}.no{background:#ffe1e4;color:#c40f2e}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.row{display:flex;align-items:center;gap:8px;margin:10px}.row span{width:180px}.row div{height:18px;border-radius:9px}
+.pager{display:flex;justify-content:space-between;margin-top:6px;align-items:center}
+@media(max-width:760px){#app{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap}aside h2{width:100%;margin:0}aside .out{margin:0}.two,.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside><h2>♻🏭<br>نظام إدارة المخزن</h2><nav id="nav" style="display:contents"></nav></aside>
+<main>
+<header><div><h1>إدارة المخزون</h1>متابعة الأصناف وحركة المخزن <small id="time"></small></div><input id="q" placeholder="🔍 ابحث عن صنف أو كود..."></header>
+<div id="view" style="display:flex;flex-direction:column;gap:10px"></div>
+</main>
+</div>
+<script>
+// ضع هنا رابط المشروع والمفتاح العام (publishable) فقط، ولا تضع المفتاح السري (secret / service_role) إطلاقًا
+const URL_="https://fagjkurfbcuxrjhvfcaa.supabase.co", KEY="sb_publishable_GZkdbSao_Sp2vBIFx6E6pw_-FBqF887";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PAGES=["🏠 لوحة التحكم","📦 الأصناف","📥 الواردات","📤 الصادرات","🗑 الأصناف التالفة","📊 التقارير"];
+const KIND={2:"وارد",3:"صادر",4:"تالف"}, ST={in:["in","✔ متوفر"],low:["low","▲ رصيد منخفض"],out:["no","✖ نفد المخزون"]};
+let parts=[],moves=[],page=0,pg=0,cat="",stat="",timer;
+
+async function all(path){
+  let out=[];
+  for(let from=0;;from+=1000){
+    const r=await fetch(`${URL_}/rest/v1/${path}&limit=1000&offset=${from}`,{headers:{apikey:KEY}});
+    if(!r.ok) throw Error(r.status+" "+(await r.text()).slice(0,200));
+    const rows=await r.json(); out=out.concat(rows);
+    if(rows.length<1000) return out;
+  }
+}
+async function load(){
+  try{
+    if(URL_.includes("PROJECT-REF")||KEY.includes("XXXX")) throw Error("لسه ماغيّرتش الرابط والمفتاح في أول السكريبت");
+    [parts,moves]=await Promise.all([all("parts?select=id,name,category,stock,min&order=seq"),all("movements?select=date,name,kind,quantity,person&order=date.desc,seq.desc")]);
+    parts.forEach(p=>p.status=p.stock<=0?"out":p.min&&p.stock<=p.min?"low":"in");
+    $("time").textContent="— آخر تحديث "+new Date().toLocaleTimeString("ar-EG");
+    render();
+  }catch(e){$("time").textContent="— تعذّر تحديث البيانات: "+e.message}
+}
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")||`<tr><td colspan="${head.length}">لا توجد بيانات</td></tr>`}</table>`;
+const tr=cells=>`<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+const box=(title,body,extra="")=>`<div class="box"><div class="bar"><span>${title}</span>${extra}</div>${body}</div>`;
+const select=(id,first,opts,val)=>`<select id="${id}"><option value="">${first}</option>${opts.map(([v,t])=>`<option value="${esc(v)}"${v===val?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+const match=s=>String(s).toLowerCase().includes($("q").value.trim().toLowerCase());
+function counts(){const c={};parts.forEach(p=>c[p.category]=(c[p.category]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function chart(n){
+  const c=counts().slice(0,n),max=c[0]?.[1]||1,col=["#0f8bff","#2fc55e","#ff9d2a","#8048c8"];
+  return c.map(([k,v],i)=>`<div class="row"><span>${esc(k)}</span><div style="width:${v/max*55}%;background:${col[i%4]}"></div><b>${v}</b></div>`).join("");
+}
+function stock(){
+  const list=parts.filter(p=>match(p.id+" "+p.name)&&(!cat||p.category===cat)&&(!stat||p.status===stat));
+  const total=Math.max(1,Math.ceil(list.length/10)); pg=Math.min(pg,total-1);
+  const rows=list.slice(pg*10,pg*10+10).map(p=>tr([esc(p.name),esc(p.category),p.stock,p.min,`<span class="pill ${ST[p.status][0]}">${ST[p.status][1]}</span>`,`<button class="btn" data-view="${parts.indexOf(p)}">👁</button>`]));
+  const filters=`<span>${select("cat","كل التصنيفات",counts().map(([k])=>[k,k]),cat)} ${select("stat","كل الحالات",Object.entries(ST).map(([k,v])=>[k,v[1]]),stat)}</span>`;
+  return box("📦 رصيد المخزن",table(["اسم الصنف","التصنيف","الرصيد الحالي","الحد الأدنى","الحالة","إجراءات"],rows)+`<div class="pager"><span>${list.length} صنف | صفحة ${pg+1} من ${total}</span><span><button class="btn" data-pg="-1">السابق</button> <button class="btn" data-pg="1">التالي</button></span></div>`,filters);
+}
+function render(){
+  $("nav").innerHTML=PAGES.map((t,i)=>`<button data-page="${i}" class="${i==page?"on":""}">${t}</button>`).join("");
+  const count=s=>parts.filter(p=>p.status===s).length;
+  const card=(t,v,icon,color,bg,left)=>`<div class="stat" style="background:${bg};color:${color}"><i style="grid-column:${left?3:1}">${icon}</i><div style="grid-column:2;grid-row:1">${t}<b>${v}</b></div></div>`;
+  let h="";
+  if(page==0) h=`<div class="cards">${card("إجمالي الأصناف",parts.length,"📦","#0b1f4d","#d9f5f1",1)}${card("أصناف نفد مخزونها",count("out"),"✖","#c40f2e","#f0e2f8")}${card("أصناف وصلت للحد الأدنى",count("low"),"▲","#a80d24","#ffe1e4")}</div>${stock()}<div class="two">${box("📊 توزيع الأصناف حسب النوع",chart(4))}${box("🕘 آخر حركات المخزن",table(["النوع","الصنف","التاريخ"],moves.slice(0,4).map(m=>tr([esc(m.kind),esc(m.name),esc(m.date.slice(0,10))]))))}</div>`;
+  else if(page==1) h=stock();
+  else if(page<5) h=box(PAGES[page],table(["التاريخ","الصنف","الكمية","المستلم / العامل"],moves.filter(m=>m.kind===KIND[page]&&match(m.name)).map(m=>tr([esc(m.date.slice(0,10)),esc(m.name),m.quantity,esc(m.person)]))));
+  else h=box("📊 عدد الأصناف في كل تصنيف",chart(),`<button class="btn" id="csv">تصدير الأرصدة CSV</button>`);
+  $("view").innerHTML=h;
+}
+$("q").oninput=()=>{pg=0;render()};
+document.onchange=e=>{if(e.target.id=="cat")cat=e.target.value;else if(e.target.id=="stat")stat=e.target.value;else return;pg=0;render()};
+document.onclick=e=>{
+  const d=e.target.dataset;
+  if(d.page){page=+d.page;pg=0;render()}
+  if(d.pg){pg=Math.max(0,pg+ +d.pg);render()}
+  if(d.view){const p=parts[d.view];alert(`${p.name}\nالتصنيف: ${p.category}\nالرصيد: ${p.stock}\nالحد الأدنى: ${p.min}\n\nآخر الحركات:\n`+(moves.filter(m=>m.name.toLowerCase()===p.name.toLowerCase()).slice(0,10).map(m=>`${m.date.slice(0,10)} | ${m.kind} | ${m.quantity}`).join("\n")||"لا توجد"))}
+  if(e.target.id=="csv"){const q=v=>`"${String(v).replace(/"/g,'""')}"`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["اسم الصنف","التصنيف","الرصيد","الحد الأدنى"],...parts.map(p=>[p.name,p.category,p.stock,p.min])].map(r=>r.map(q).join(",")).join("\n")]));a.download="stock.csv";a.click()}
+};
+load();timer=setInterval(load,30000);
+</script>
+</body>
+</html>
