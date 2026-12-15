@@ -68,24 +68,52 @@ const PAGES=["🏠 لوحة التحكم","📦 الأصناف","📥 الوار
 const KIND={2:"وارد",3:"صادر",4:"تالف"}, ST={in:["in","✔ متوفر"],low:["low","▲ رصيد منخفض"],out:["no","✖ نفد المخزون"]};
 let session=null,parts=[],moves=[],page=0,pg=0,size=25,df="",dt="",cat="",stat="",timer;
 
+// تحويل أخطاء الاتصال والخادم لرسائل مفهومة بالعربية
+const BAD_CONF="إعدادات الاتصال غير صحيحة (الرابط أو المفتاح). يُرجى مراجعة أول الصفحة.";
+function explain(status,code,msg){
+  const has=t=>msg.includes(t)||String(code).toLowerCase().includes(t);
+  if(/[\u0600-\u06ff]/.test(msg)) return msg; // رسالة عربية جاهزة من قاعدة البيانات
+  if(has("invalid_credentials")||has("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if(has("email_not_confirmed")) return "لم يتم تأكيد البريد الإلكتروني بعد. يُرجى مراجعة مدير النظام.";
+  if(has("user_banned")) return "هذا الحساب موقوف. يُرجى التواصل مع مدير النظام.";
+  if(status==429||has("rate_limit")) return "تمت محاولات كثيرة خلال وقت قصير. يُرجى الانتظار دقيقة ثم المحاولة مرة أخرى.";
+  if(has("invalid api key")||has("apikey")) return BAD_CONF;
+  if(has("refresh_token")||has("session")||has("jwt")||has("pgrst301")||status==401) return "انتهت صلاحية الجلسة. يُرجى تسجيل الدخول من جديد.";
+  if(status==403||has("42501")||has("row-level security")||has("permission denied")) return "ليس لديك صلاحية لتنفيذ هذا الإجراء. يُرجى التواصل مع مدير النظام.";
+  if(status==404||has("pgrst205")||has("42p01")) return "البيانات المطلوبة غير موجودة في قاعدة البيانات. يُرجى التأكد من تشغيل ملف access.sql.";
+  if(status==409||has("23505")) return "هذا السجل مسجَّل مسبقًا.";
+  if(has("23502")) return "بيانات ناقصة. يُرجى تعبئة جميع الحقول المطلوبة.";
+  if(has("23514")||has("22p02")||status==400&&has("invalid input")) return "تم إدخال قيمة غير صالحة. يُرجى مراجعة البيانات والمحاولة مرة أخرى.";
+  if(status>=500) return "الخادم غير متاح حاليًا، وقد يكون المشروع متوقفًا مؤقتًا. يُرجى المحاولة بعد قليل.";
+  return "حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى، وإذا تكرر يُرجى إبلاغ مدير النظام.";
+}
+async function net(url,opts){
+  try{return await fetch(url,opts)}
+  catch{throw Error("تعذّر الاتصال بالخادم. يُرجى التحقق من اتصال الإنترنت ثم المحاولة مرة أخرى.")}
+}
+async function fail(r){
+  let b={};try{b=await r.json()}catch{}
+  console.error("خطأ من الخادم",r.status,b); // التفاصيل التقنية للمطوّر فقط
+  return Error(explain(r.status,b.error_code||b.code||b.error||"",String(b.msg||b.message||b.error_description||"").toLowerCase()));
+}
 async function auth(type,body){
-  const r=await fetch(`${URL_}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!r.ok) throw Error(r.status+" "+(await r.text()).slice(0,160));
+  const r=await net(`${URL_}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok) throw await fail(r);
   session=await r.json(); sessionStorage.setItem("rt",session.refresh_token);
 }
 async function all(path,retry=true){
   let out=[];
   for(let from=0;;from+=1000){
-    const r=await fetch(`${URL_}/rest/v1/${path}&limit=1000&offset=${from}`,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}});
+    const r=await net(`${URL_}/rest/v1/${path}&limit=1000&offset=${from}`,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}});
     if(r.status==401&&retry){await auth("refresh_token",{refresh_token:session.refresh_token});return all(path,false)}
-    if(!r.ok) throw Error(r.status+" "+(await r.text()).slice(0,200));
+    if(!r.ok) throw await fail(r);
     const rows=await r.json(); out=out.concat(rows);
     if(rows.length<1000) return out;
   }
 }
 async function load(){
   try{
-    if(URL_.includes("PROJECT-REF")||KEY.includes("XXXX")) throw Error("لسه ماغيّرتش الرابط والمفتاح في أول السكريبت");
+    if(URL_.includes("PROJECT-REF")||KEY.includes("XXXX")) throw Error(BAD_CONF);
     [parts,moves]=await Promise.all([all("parts?select=id,name,category,stock,min&order=seq"),all("movements?select=date,name,kind,quantity,person,created_at,created_by&order=date.desc,seq.desc")]);
     parts.forEach(p=>p.status=p.stock<=0?"out":p.min&&p.stock<=p.min?"low":"in");
     $("time").textContent="— آخر تحديث "+new Date().toLocaleTimeString("ar-EG");
@@ -128,28 +156,28 @@ const mvBar=()=>{const r=mv(),q=$("q").value.trim();return `<span>من <input ty
 const dl=(name,rows)=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")]));a.download=name;a.click()};
 const hm=t=>t?new Date(t).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"-";
 const canAdd=()=>KEEPERS.map(x=>x.toLowerCase()).includes((session?.user?.email||"").toLowerCase());
-const addForm=kind=>`<div class="box"><div class="bar"><span>➕ إضافة ${kind} جديد</span></div><div class="addf"><input list="names" id="f_name" placeholder="اسم الصنف"><datalist id="names">${parts.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist><input id="f_qty" type="number" inputmode="decimal" min="0" step="any" placeholder="الكمية">${kind==="وارد"?"":`<input id="f_person" placeholder="المستلم / العامل">`}<button class="btn" id="f_save" data-kind="${kind}">حفظ ${kind}</button></div><div id="f_msg" style="margin:0 10px 8px;font-weight:700"></div></div>`;
+const addForm=kind=>`<div class="box"><div class="bar"><span>➕ إضافة حركة ${kind} جديدة</span></div><div class="addf"><input list="names" id="f_name" placeholder="اسم الصنف"><datalist id="names">${parts.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist><input id="f_qty" type="number" inputmode="decimal" min="0" step="any" placeholder="الكمية">${kind==="وارد"?"":`<input id="f_person" placeholder="المستلم / العامل">`}<button class="btn" id="f_save" data-kind="${kind}">حفظ حركة ${kind}</button></div><div id="f_msg" style="margin:0 10px 8px;font-weight:700"></div></div>`;
 async function post(path,row,retry=true){
-  const r=await fetch(`${URL_}/rest/v1/${path}`,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
+  const r=await net(`${URL_}/rest/v1/${path}`,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
   if(r.status==401&&retry){await auth("refresh_token",{refresh_token:session.refresh_token});return post(path,row,false)}
-  if(!r.ok) throw Error(r.status+" "+(await r.text()).slice(0,200));
+  if(!r.ok) throw await fail(r);
 }
 async function save(btn){
   const kind=btn.dataset.kind,name=$("f_name").value.trim(),qty=+$("f_qty").value,person=($("f_person")?.value||"").trim(),m=$("f_msg");
   const p=parts.find(x=>x.name.toLowerCase()===name.toLowerCase());
-  if(!p) return m.textContent="❌ اختار اسم صنف موجود من القائمة";
-  if(!(qty>0)) return m.textContent="❌ اكتب كمية صحيحة";
-  if(!person&&kind!=="وارد") return m.textContent="❌ اكتب اسم المستلم / العامل";
-  if(kind==="صادر"&&qty>p.stock) return m.textContent="❌ الكمية أكبر من الرصيد ("+p.stock+")";
-  btn.disabled=true;m.textContent="جاري الحفظ...";
+  if(!p) return m.textContent="❌ يُرجى اختيار صنف مسجَّل من القائمة";
+  if(!(qty>0)) return m.textContent="❌ يُرجى إدخال كمية صحيحة";
+  if(!person&&kind!=="وارد") return m.textContent="❌ يُرجى إدخال اسم المستلم / العامل";
+  if(kind==="صادر"&&qty>p.stock) return m.textContent="❌ الكمية المطلوبة تتجاوز الرصيد المتاح ("+p.stock+")";
+  btn.disabled=true;m.textContent="جارٍ الحفظ...";
   try{
-    await post("movements",{date:new Date().toLocaleDateString("sv-SE"),name:p.name,kind,quantity:qty,person});
+    await post("rpc/add_movement",{p_name:p.name,p_kind:kind,p_qty:qty,p_person:person,p_date:new Date().toLocaleDateString("sv-SE")}); // تسجيل الحركة وتعديل الرصيد معًا
     ["f_name","f_qty","f_person"].forEach(i=>{if($(i))$(i).value=""});
-    await load(); if($("f_msg")) $("f_msg").textContent="✔ تم حفظ "+kind;
+    await load(); if($("f_msg")) $("f_msg").textContent="✔ تم حفظ حركة "+kind;
   }catch(err){m.textContent="❌ "+err.message;btn.disabled=false}
 }
 function start(){$("login").hidden=true;$("app").hidden=false;load();timer=setInterval(()=>{if(!document.activeElement?.id?.startsWith("f_"))load()},30000)}
-$("login").onsubmit=async e=>{e.preventDefault();try{await auth("password",{email:$("email").value,password:$("pass").value});start()}catch(err){$("msg").textContent="تعذّر تسجيل الدخول: "+(URL_.includes("PROJECT-REF")||KEY.includes("XXXX")?"لسه ماغيّرتش الرابط والمفتاح في أول السكريبت":err.message)}};
+$("login").onsubmit=async e=>{e.preventDefault();try{await auth("password",{email:$("email").value,password:$("pass").value});start()}catch(err){$("msg").textContent="تعذّر تسجيل الدخول: "+(URL_.includes("PROJECT-REF")||KEY.includes("XXXX")?BAD_CONF:err.message)}};
 $("logout").onclick=()=>{sessionStorage.clear();location.reload()};
 $("q").oninput=()=>{pg=0;render()};
 document.onchange=e=>{if(e.target.id=="cat")cat=e.target.value;else if(e.target.id=="stat")stat=e.target.value;else if(e.target.id=="size")size=+e.target.value;else if(e.target.id=="df")df=e.target.value;else if(e.target.id=="dt")dt=e.target.value;else return;pg=0;render()};
