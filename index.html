@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>نظام إدارة المخزن</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b3a6e">
@@ -10,38 +10,74 @@
 <meta name="apple-mobile-web-app-title" content="المخزن">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:#f2f6fd;color:#0b1f4d}
+:root{--navy:#0b3a6e;--ink:#0b1f4d;--bg:#f2f6fd;--line:#dde5f3;--blue:#0f8bff;--mute:#6b7a99}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-#app{display:flex;gap:12px;padding:10px;min-height:100vh}
-aside{width:210px;background:#0b3a6e;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#fff}
-aside h2{text-align:center;font-size:19px}
-aside button{background:none;border:0;color:#fff;text-align:right;padding:11px;border-radius:8px;font:700 14px inherit;cursor:pointer}
-aside button.on{background:#0f8bff}aside .out{margin-top:auto}
-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-h1{margin:0;font-size:28px}input,select,.btn{font:inherit;padding:8px 12px;border:1px solid #d5dded;border-radius:8px;background:#fff;color:#0b1f4d}
-#q{width:min(360px,100%)}.btn{cursor:pointer}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{border-radius:10px;padding:8px 14px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;font-weight:700}
-.stat b{display:block;font-size:30px}.stat i{font-style:normal;font-size:36px;grid-row:1}
-.box{background:#fff;border:1px solid #dde5f3;border-radius:10px;padding:6px;overflow-x:auto}
-.bar{background:#0b3a6e;color:#fff;border-radius:8px;padding:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
-table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#e6eaf4}th,td{padding:8px;text-align:center;border-bottom:1px solid #e6eaf4}
-.pill{padding:3px 12px;border-radius:20px;font-weight:700;white-space:nowrap}
+#app{display:flex;gap:14px;padding:12px;min-height:100vh}
+aside{width:220px;background:linear-gradient(180deg,#0d4585,#082c55);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;color:#fff;position:sticky;top:12px;align-self:flex-start;height:calc(100vh - 24px)}
+aside h2{text-align:center;font-size:18px;margin:8px 0 14px;line-height:1.5}
+aside button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;text-align:right;padding:12px;border-radius:12px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+aside button i{font-style:normal;font-size:19px}
+aside button.on{background:var(--blue);box-shadow:0 4px 12px rgba(15,139,255,.4)}aside .out{margin-top:auto}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0 0 2px;font-size:28px}header small{color:var(--mute)}
+input,select,.btn{font:inherit;padding:9px 13px;border:1px solid #d5dded;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+#q{width:min(360px,100%)}.btn{cursor:pointer;font-weight:700}.btn:active{transform:scale(.97)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;font-weight:700;box-shadow:0 2px 8px rgba(11,58,110,.08)}
+.stat b{display:block;font-size:32px;line-height:1.3}.stat i{font-style:normal;font-size:36px;grid-row:1}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;overflow-x:auto;box-shadow:0 2px 8px rgba(11,58,110,.06)}
+.bar{background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.bar .btn,.bar input,.bar select{padding:6px 10px}
+table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#e9eef8;color:var(--navy)}th,td{padding:10px 8px;text-align:center;border-bottom:1px solid #e9eef8}
+tr:hover td{background:#f8faff}
+.pill{padding:4px 12px;border-radius:20px;font-weight:700;white-space:nowrap;display:inline-block}
 .in{background:#d8f5e3;color:#0a7a32}.low{background:#ffe8d6;color:#b45309}.no{background:#ffe1e4;color:#c40f2e}
-.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 .row{display:flex;align-items:center;gap:8px;margin:10px}.row span{width:180px}.row div{height:18px;border-radius:9px}
-.pager{display:flex;justify-content:space-between;margin-top:6px;align-items:center}
-#login{max-width:340px;margin:15vh auto;display:flex;flex-direction:column;gap:10px;padding:20px}
-@media(max-width:760px){#app{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap}aside h2{width:100%;margin:0}aside .out{margin:0}.two,.cards{grid-template-columns:1fr}}
+.pager{display:flex;justify-content:space-between;margin:8px 4px 2px;align-items:center;gap:8px;flex-wrap:wrap}
 .addf{display:flex;gap:8px;flex-wrap:wrap;margin:10px}.addf #f_qty{width:110px}
+#login{max-width:360px;margin:14vh auto;display:flex;flex-direction:column;gap:12px;padding:26px 22px;text-align:center}
+#login .btn{background:var(--navy);color:#fff;border:0;padding:13px}
+#msg{color:#c40f2e;font-weight:700}
+
 @media(max-width:760px){
- body{-webkit-text-size-adjust:100%}
- input,select,.btn{font-size:16px;padding:12px}
- aside button{padding:12px 14px}
- .addf input,.addf button{flex:1 1 100%;width:100%;min-height:50px;font-size:18px}
- .addf #f_qty{width:100%}
- h1{font-size:22px}
+ #app{display:block;padding:0 12px calc(86px + env(safe-area-inset-bottom))}
+ main{gap:10px}
+ header{position:sticky;top:0;z-index:15;background:var(--bg);margin:0 -12px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;flex-direction:column;align-items:stretch;box-shadow:0 6px 10px -8px rgba(11,58,110,.35)}
+ h1{font-size:22px}header small{display:block;font-size:12px}
+ #q{width:100%}
+ input,select,.btn{font-size:16px;padding:12px;min-height:46px;border-radius:14px}
+ .bar .btn,.bar input,.bar select{min-height:40px;padding:6px 10px;font-size:14px}
+ .cards,.two{grid-template-columns:1fr}
+ .stat{padding:8px 12px}.stat b{font-size:28px}.stat i{font-size:32px}
+ aside{position:fixed;inset:auto 0 0 0;width:auto;height:auto;border-radius:20px 20px 0 0;flex-direction:row;gap:2px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 18px rgba(8,44,85,.3);scrollbar-width:none}
+ aside::-webkit-scrollbar{display:none}
+ aside h2{display:none}
+ aside button{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;min-width:50px;padding:7px 2px;font-size:10px;line-height:1.2;text-align:center}
+ aside button i{font-size:21px}aside .out{margin:0}
+ .box{padding:6px}
+ /* الجداول: كل صف يصبح بطاقة */
+ table,tbody{display:block}
+ table tr:first-child{display:none}
+ tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border:1px solid var(--line);border-radius:14px;margin:8px 2px;padding:8px 14px;background:#fff}
+ tr:hover td{background:none}
+ td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:5px 0;border:0}
+ td::before{content:attr(data-label);color:var(--mute);font-size:11px;font-weight:700}
+ td.ttl{grid-column:1/-1;font-size:17px;font-weight:700;border-bottom:1px dashed #e3e9f5;padding-bottom:8px;margin-bottom:2px}
+ td.ttl::before,td[data-label=""]::before{display:none}
+ td[data-label=""]{grid-column:1/-1;align-items:center}
+ td .btn{min-height:38px;padding:4px 18px}
+ .pager{justify-content:center}.pager .btn{min-width:84px}
+.bar>span{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+ .bar input[type=date]{flex:1 1 110px;min-width:0;font-size:14px}
+ .bar .btn{flex:1 1 auto;padding:6px 8px}
+ .row span{width:100px;font-size:13px}
+ .addf input,.addf button{flex:1 1 100%;width:100%;min-height:50px;font-size:18px}.addf #f_qty{width:100%}
+ #login{margin:10vh 16px;max-width:none}
 }
 </style>
 </head>
@@ -53,7 +89,7 @@ table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#e6eaf4}t
 <button class="btn">تسجيل الدخول</button><div id="msg"></div>
 </form>
 <div id="app" hidden>
-<aside><h2>♻🏭<br>نظام إدارة المخزن</h2><nav id="nav" style="display:contents"></nav><button class="out" id="logout">⎋ تسجيل الخروج</button></aside>
+<aside><h2>♻🏭<br>نظام إدارة المخزن</h2><nav id="nav" style="display:contents"></nav><button class="out" id="logout"><i>⎋</i><span>خروج</span></button></aside>
 <main>
 <header><div><h1>إدارة المخزون</h1>متابعة الأصناف وحركة المخزن <small id="time"></small></div><input id="q" placeholder="🔍 ابحث عن صنف أو كود..."></header>
 <div id="view" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -138,22 +174,24 @@ function stock(){
   return box("📦 رصيد المخزن",table(["اسم الصنف","التصنيف","الرصيد الحالي","الحد الأدنى","الحالة","إجراءات"],rows)+`<div class="pager"><span>${list.length} صنف | صفحة ${pg+1} من ${total} &nbsp; عدد الصفوف: <select id="size">${[10,25,50,100,200].map(n=>`<option${n===size?" selected":""}>${n}</option>`).join("")}</select></span><span><button class="btn" data-pg="-1">السابق</button> <button class="btn" data-pg="1">التالي</button></span></div>`,filters);
 }
 function render(){
-  $("nav").innerHTML=PAGES.map((t,i)=>`<button data-page="${i}" class="${i==page?"on":""}">${t}</button>`).join("");
+  $("nav").innerHTML=PAGES.map((t,i)=>{const [ic,...w]=t.split(" ");return `<button data-page="${i}" class="${i==page?"on":""}"><i>${ic}</i><span>${w.join(" ")}</span></button>`}).join("");
   const count=s=>parts.filter(p=>p.status===s).length;
   const card=(t,v,icon,color,bg,left)=>`<div class="stat" style="background:${bg};color:${color}"><i style="grid-column:${left?3:1}">${icon}</i><div style="grid-column:2;grid-row:1">${t}<b>${v}</b></div></div>`;
   let h="";
   if(page==0) h=`<div class="cards">${card("إجمالي الأصناف",parts.length,"📦","#0b1f4d","#d9f5f1",1)}${card("أصناف نفد مخزونها",count("out"),"✖","#c40f2e","#f0e2f8")}${card("أصناف وصلت للحد الأدنى",count("low"),"▲","#a80d24","#ffe1e4")}</div>${stock()}<div class="two">${box("📊 توزيع الأصناف حسب النوع",chart(4))}${box("🕘 آخر حركات المخزن",table(["النوع","الصنف","التاريخ","الوقت","المستخدم"],moves.slice(0,4).map(m=>tr([esc(m.kind),esc(m.name),esc(m.date.slice(0,10)),hm(m.created_at),esc((m.created_by||"-").split("@")[0])]))))}</div>`;
   else if(page==1) h=stock();
   else if(page<5) h=(canAdd()&&page<4?addForm(KIND[page]):"")+box(PAGES[page],table(hide(["التاريخ","الوقت","الصنف","الكمية","المستلم / العامل","المستخدم"]),mv().map(m=>tr(hide([esc(m.date.slice(0,10)),hm(m.created_at),esc(m.name),m.quantity,esc(m.person),esc((m.created_by||"-").split("@")[0])])))),mvBar());
-  else h=box("📊 عدد الأصناف في كل تصنيف",chart(),`<button class="btn" id="csv">تصدير الأرصدة CSV</button>`);
+  else h=box("📊 عدد الأصناف في كل تصنيف",chart());
   const F=["f_name","f_qty","f_person"],keep=F.map(i=>$(i)?.value);
   $("view").innerHTML=h;
+  // عناوين الأعمدة تظهر داخل بطاقات الجداول على الموبايل
+  document.querySelectorAll("#view table").forEach(t=>{const hd=[...t.rows[0].cells].map(c=>c.textContent);
+    [...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=r.cells.length>1?hd[i]||"":"";if(hd[i]=="اسم الصنف"&&r.cells.length>1){c.dataset.label="";c.classList.add("ttl")}}))});
   F.forEach((i,n)=>{if($(i)&&keep[n])$(i).value=keep[n]});
 }
 const hide=a=>page==2?a.filter((_,i)=>i!=4):a;
 const mv=()=>moves.filter(m=>m.kind===KIND[page]&&match(m.name)&&(!df||m.date.slice(0,10)>=df)&&(!dt||m.date.slice(0,10)<=dt));
-const mvBar=()=>{const r=mv(),q=$("q").value.trim();return `<span>من <input type="date" id="df" value="${df}"> إلى <input type="date" id="dt" value="${dt}"> <button class="btn" data-range="today">اليوم</button> <button class="btn" data-range="week">آخر 7 أيام</button> <button class="btn" data-range="month">الشهر</button> <button class="btn" data-range="all">الكل</button></span><span>${r.length} حركة${q?` | إجمالي الكمية: ${r.reduce((a,m)=>a+(+m.quantity||0),0)}`:""} <button class="btn" id="mcsv">تصدير CSV</button></span>`};
-const dl=(name,rows)=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")]));a.download=name;a.click()};
+const mvBar=()=>{const r=mv(),q=$("q").value.trim();return `<span>من <input type="date" id="df" value="${df}"> إلى <input type="date" id="dt" value="${dt}"> <button class="btn" data-range="today">اليوم</button> <button class="btn" data-range="week">آخر 7 أيام</button> <button class="btn" data-range="month">الشهر</button> <button class="btn" data-range="all">الكل</button></span><span>${r.length} حركة${q?` | إجمالي الكمية: ${r.reduce((a,m)=>a+(+m.quantity||0),0)}`:""} </span>`};
 const hm=t=>t?new Date(t).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"-";
 const canAdd=()=>KEEPERS.map(x=>x.toLowerCase()).includes((session?.user?.email||"").toLowerCase());
 const addForm=kind=>`<div class="box"><div class="bar"><span>➕ إضافة حركة ${kind} جديدة</span></div><div class="addf"><input list="names" id="f_name" placeholder="اسم الصنف"><datalist id="names">${parts.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist><input id="f_qty" type="number" inputmode="decimal" min="0" step="any" placeholder="الكمية">${kind==="وارد"?"":`<input id="f_person" placeholder="المستلم / العامل">`}<button class="btn" id="f_save" data-kind="${kind}">حفظ حركة ${kind}</button></div><div id="f_msg" style="margin:0 10px 8px;font-weight:700"></div></div>`;
@@ -182,16 +220,14 @@ $("logout").onclick=()=>{sessionStorage.clear();location.reload()};
 $("q").oninput=()=>{pg=0;render()};
 document.onchange=e=>{if(e.target.id=="cat")cat=e.target.value;else if(e.target.id=="stat")stat=e.target.value;else if(e.target.id=="size")size=+e.target.value;else if(e.target.id=="df")df=e.target.value;else if(e.target.id=="dt")dt=e.target.value;else return;pg=0;render()};
 document.onclick=e=>{
-  const d=e.target.dataset;
+  const d=(e.target.closest("[data-page],[data-pg],[data-view],[data-range],[data-kind]")||e.target).dataset; // النقر على الأيقونة أو النص داخل الزر
   if(d.page){page=+d.page;pg=0;render()}
   if(d.pg){pg=Math.max(0,pg+ +d.pg);render()}
   if(d.view){const p=parts[d.view];alert(`${p.name}\nالتصنيف: ${p.category}\nالرصيد: ${p.stock}\nالحد الأدنى: ${p.min}\n\nآخر الحركات:\n`+(moves.filter(m=>m.name.toLowerCase()===p.name.toLowerCase()).slice(0,10).map(m=>`${m.date.slice(0,10)} | ${m.kind} | ${m.quantity}`).join("\n")||"لا توجد"))}
   if(d.range){const t=new Date(),f=x=>x.toLocaleDateString("sv-SE");
     if(d.range=="today")df=dt=f(t);else if(d.range=="week"){df=f(new Date(t-6*864e5));dt=f(t)}else if(d.range=="month"){df=f(t).slice(0,8)+"01";dt=f(t)}else df=dt="";
     render()}
-  if(e.target.id=="mcsv")dl(`${KIND[page]}-${new Date().toLocaleDateString("sv-SE")}.csv`,[hide(["التاريخ","الوقت","الصنف","الكمية","المستلم / العامل","المستخدم"]),...mv().map(m=>hide([m.date.slice(0,10),hm(m.created_at),m.name,m.quantity,m.person,(m.created_by||"-").split("@")[0]]))]);
   if(e.target.id=="f_save")save(e.target);
-  if(e.target.id=="csv"){const q=v=>`"${String(v).replace(/"/g,'""')}"`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[["اسم الصنف","التصنيف","الرصيد","الحد الأدنى"],...parts.map(p=>[p.name,p.category,p.stock,p.min])].map(r=>r.map(q).join(",")).join("\n")]));a.download="stock.csv";a.click()}
 };
 if(sessionStorage.getItem("rt")) auth("refresh_token",{refresh_token:sessionStorage.getItem("rt")}).then(start).catch(()=>{});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
