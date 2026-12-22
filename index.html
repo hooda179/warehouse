@@ -170,5 +170,6 @@ document.onclick=e=>{
 if(store.get("rt")) auth("refresh_token",{refresh_token:store.get("rt")}).then(start).catch(()=>{});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="mobile.js"></script>
 </body>
 </html>
