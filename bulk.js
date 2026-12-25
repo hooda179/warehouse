@@ -55,7 +55,7 @@ async function saveAll(key,kind){
       used[p.name]=(used[p.name]||0)+qty;
       if(used[p.name]>p.stock) return say(n+"الكمية أكبر من الرصيد ("+p.stock+")");
     }
-    list.push({date:new Date().toLocaleDateString("sv-SE"),name:p.name,kind,quantity:qty,person});
+    list.push({date:new Date().toLocaleString("sv-SE"),name:p.name,kind,quantity:qty,person});
   }
   if(!list.length) return say("❌ أضف صنف واحد على الأقل");
   saving=true;say("جاري الحفظ...");
@@ -71,6 +71,9 @@ async function saveAll(key,kind){
 // الكمبيوتر: نبدّل فورم الإضافة القديم بالجدول
 const oldRender=render;
 render=function(){
+  // الأحدث الأول: باليوم، وبعدين بوقت الحفظ (مش بنص التاريخ)
+  const day=m=>m.date.slice(0,10),at=m=>Date.parse(m.created_at)||0;
+  moves.sort((a,b)=>day(b).localeCompare(day(a))||at(b)-at(a));
   oldRender();
   const old=$("view").querySelector(".addf");
   if(old){const kind=KIND[page];old.parentElement.outerHTML=box("➕ إضافة "+kind+" جديد",editor(kind,kind))}
