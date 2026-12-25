@@ -1,0 +1,157 @@
+#mnav,
+#fab {
+  display: none;
+}
+#sheet {
+  position: fixed;
+  inset: 0;
+  background: #f2f6fd;
+  z-index: 30;
+  overflow: auto;
+}
+#sheet header {
+  background: #0b3a6e;
+  color: #fff;
+  padding: 14px;
+  justify-content: flex-start;
+}
+#sheet .body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#sheet input,
+#sheet .btn {
+  font-size: 18px;
+  min-height: 50px;
+  width: 100%;
+}
+.seg {
+  display: flex;
+  gap: 8px;
+}
+.seg .on {
+  background: #0b3a6e;
+  color: #fff;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #dde5f3;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+}
+.card * {
+  pointer-events: none;
+}
+.card .grow {
+  flex: 1;
+  min-width: 0;
+}
+.card small {
+  display: block;
+  color: #56627f;
+}
+@media (max-width: 760px) {
+  #app {
+    padding: 0;
+    gap: 0;
+    padding-bottom: 84px;
+  }
+  aside {
+    display: none;
+  }
+  header {
+    background: #0b3a6e;
+    color: #fff;
+    padding: 14px;
+    font-size: 13px;
+    justify-content: center;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 21px;
+  }
+  #q {
+    width: 100%;
+    background: #2a548a;
+    border: 0;
+    color: #fff;
+  }
+  #q::placeholder {
+    color: #cbd8ee;
+  }
+  header > div {
+    width: 100%;
+  }
+  #view {
+    padding: 0 10px;
+  }
+  .cards {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 4px;
+    font-size: 13px;
+    border: 1px solid #0001;
+  }
+  .stat i {
+    font-size: 26px;
+  }
+  .stat b {
+    font-size: 26px;
+  }
+  #mnav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: #fff;
+    border-top: 1px solid #dde5f3;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #mnav button {
+    flex: 1;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    color: #7a849c;
+    padding: 8px 0;
+  }
+  #mnav button.on {
+    color: #0b3a6e;
+    font-weight: 700;
+  }
+  #mnav span {
+    display: block;
+    font-size: 22px;
+    pointer-events: none;
+  }
+  #fab {
+    display: block;
+    position: fixed;
+    left: 14px;
+    bottom: 80px;
+    z-index: 19;
+    background: #0bb5a0;
+    color: #fff;
+    border: 0;
+    border-radius: 30px;
+    padding: 14px 22px;
+    font: 700 16px inherit;
+    box-shadow: 0 4px 12px #0004;
+  }
+}

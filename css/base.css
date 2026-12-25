@@ -1,0 +1,244 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: #f2f6fd;
+  color: #0b1f4d;
+}
+[hidden] {
+  display: none !important;
+}
+#app {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  min-height: 100vh;
+}
+aside {
+  width: 210px;
+  background: #0b3a6e;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+}
+aside h2 {
+  text-align: center;
+  font-size: 19px;
+}
+aside button {
+  background: none;
+  border: 0;
+  color: #fff;
+  text-align: right;
+  padding: 11px;
+  border-radius: 8px;
+  font: 700 14px inherit;
+  cursor: pointer;
+}
+aside button.on {
+  background: #0f8bff;
+}
+aside .out {
+  margin-top: auto;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+input,
+select,
+.btn {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #d5dded;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b1f4d;
+}
+#q {
+  width: min(360px, 100%);
+}
+.btn {
+  cursor: pointer;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat {
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  text-align: center;
+  font-weight: 700;
+}
+.stat b {
+  display: block;
+  font-size: 30px;
+}
+.stat i {
+  font-style: normal;
+  font-size: 36px;
+  grid-row: 1;
+}
+.box {
+  background: #fff;
+  border: 1px solid #dde5f3;
+  border-radius: 10px;
+  padding: 6px;
+  overflow-x: auto;
+}
+.bar {
+  background: #0b3a6e;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 700;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+}
+th {
+  background: #e6eaf4;
+}
+th,
+td {
+  padding: 8px;
+  text-align: center;
+  border-bottom: 1px solid #e6eaf4;
+}
+.pill {
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.in {
+  background: #d8f5e3;
+  color: #0a7a32;
+}
+.low {
+  background: #ffe8d6;
+  color: #b45309;
+}
+.no {
+  background: #ffe1e4;
+  color: #c40f2e;
+}
+.two {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px;
+}
+.row span {
+  width: 180px;
+}
+.row div {
+  height: 18px;
+  border-radius: 9px;
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  align-items: center;
+}
+#login {
+  max-width: 340px;
+  margin: 15vh auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+@media (max-width: 760px) {
+  #app {
+    flex-direction: column;
+  }
+  aside {
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  aside h2 {
+    width: 100%;
+    margin: 0;
+  }
+  aside .out {
+    margin: 0;
+  }
+  .two,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+.addf {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px;
+}
+.addf #f_qty {
+  width: 110px;
+}
+@media (max-width: 760px) {
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+  input,
+  select,
+  .btn {
+    font-size: 16px;
+    padding: 12px;
+  }
+  aside button {
+    padding: 12px 14px;
+  }
+  .addf input,
+  .addf button {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 50px;
+    font-size: 18px;
+  }
+  .addf #f_qty {
+    width: 100%;
+  }
+  h1 {
+    font-size: 22px;
+  }
+}

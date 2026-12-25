@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>نظام إدارة المخزن</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0b3a6e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="المخزن" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/bulk.css" />
+  </head>
+  <body>
+    <form id="login" class="box">
+      <h2>♻🏭 نظام إدارة المخزن</h2>
+      <input id="email" type="email" placeholder="البريد الإلكتروني" required />
+      <input id="pass" type="password" placeholder="كلمة المرور" required />
+      <button class="btn">تسجيل الدخول</button>
+      <div id="msg"></div>
+    </form>
+    <div id="app" hidden>
+      <aside>
+        <h2>♻🏭<br />نظام إدارة المخزن</h2>
+        <nav id="nav" style="display: contents"></nav>
+        <button class="out" id="logout">⎋ تسجيل الخروج</button>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <h1>إدارة المخزون</h1>
+            متابعة الأصناف وحركة المخزن <small id="time"></small>
+          </div>
+          <input id="q" placeholder="🔍 ابحث عن صنف أو كود..." />
+        </header>
+        <div id="view" style="display: flex; flex-direction: column; gap: 10px"></div>
+      </main>
+    </div>
+    <script src="js/core/config.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/core/api.js"></script>
+    <script src="js/ui/components.js"></script>
+    <script src="js/ui/pages.js"></script>
+    <script src="js/features/movements.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/features/mobile.js"></script>
+    <script src="js/features/bulk.js"></script>
+  </body>
+</html>
